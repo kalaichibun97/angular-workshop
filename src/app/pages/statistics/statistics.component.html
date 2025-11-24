@@ -1,0 +1,159 @@
+<div class="max-w-6xl mx-auto">
+  <div class="mb-6">
+    <h2 class="text-3xl font-bold text-gray-800 mb-2">Statistics</h2>
+    <p class="text-gray-600">Overview of your todo progress</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <!-- Total Tasks Card -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 mb-1">Total Tasks</p>
+          <p class="text-3xl font-bold text-gray-800">{{ stats.total }}</p>
+        </div>
+        <div class="bg-blue-100 p-3 rounded-full">
+          <svg class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Tasks Card -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 mb-1">Completed</p>
+          <p class="text-3xl font-bold text-green-600">{{ stats.completed }}</p>
+        </div>
+        <div class="bg-green-100 p-3 rounded-full">
+          <svg class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Tasks Card -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 mb-1">Pending</p>
+          <p class="text-3xl font-bold text-orange-600">{{ stats.pending }}</p>
+        </div>
+        <div class="bg-orange-100 p-3 rounded-full">
+          <svg class="h-8 w-8 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion Rate Card -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-600 mb-1">Completion Rate</p>
+          <p class="text-3xl font-bold text-purple-600">{{ stats.completionRate | number:'1.0-1' }}%</p>
+        </div>
+        <div class="bg-purple-100 p-3 rounded-full">
+          <svg class="h-8 w-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  @if (stats.total > 0) {
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+      <h3 class="text-xl font-semibold text-gray-800 mb-4">Overall Progress</h3>
+      <div class="relative">
+        <div class="w-full bg-gray-200 rounded-full h-8">
+          <div
+            [class]="getProgressBarColor()"
+            class="h-8 rounded-full transition-all duration-500 flex items-center justify-center text-white text-sm font-medium"
+            [style.width]="getProgressBarWidth()">
+            @if (stats.completionRate > 10) {
+              {{ stats.completionRate | number:'1.0-1' }}%
+            }
+          </div>
+        </div>
+        <div class="mt-2 flex justify-between text-sm text-gray-600">
+          <span>{{ stats.completed }} completed</span>
+          <span>{{ stats.pending }} pending</span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+      <div class="text-center py-8">
+        <p class="text-gray-500">No data to display yet. Start adding todos!</p>
+      </div>
+    </div>
+  }
+
+  <!-- Recent Todos and Oldest Incomplete Todos -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Recent Todos -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Todos</h3>
+      @if (recentTodos.length > 0) {
+        <div class="space-y-3">
+          @for (todo of recentTodos; track todo.id) {
+            <div class="p-3 border rounded-lg" [class.bg-green-50]="todo.completed" [class.border-green-200]="todo.completed">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <p
+                    class="font-medium"
+                    [class.line-through]="todo.completed"
+                    [class.text-gray-500]="todo.completed"
+                    [class.text-gray-800]="!todo.completed">
+                    {{ todo.title }}
+                  </p>
+                  <p class="text-xs text-gray-500 mt-1">
+                    {{ todo.createdAt | date: 'short' }}
+                  </p>
+                </div>
+                @if (todo.completed) {
+                  <span class="text-green-600 text-sm font-medium">✓ Done</span>
+                } @else {
+                  <span class="text-orange-600 text-sm font-medium">Pending</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-gray-500 text-sm">No todos yet</p>
+      }
+    </div>
+
+    <!-- Oldest Incomplete Todos -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-xl font-semibold text-gray-800 mb-4">Oldest Incomplete</h3>
+      @if (oldestTodos.length > 0) {
+        <div class="space-y-3">
+          @for (todo of oldestTodos; track todo.id) {
+            <div class="p-3 border border-orange-200 rounded-lg bg-orange-50">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <p class="font-medium text-gray-800">{{ todo.title }}</p>
+                  <p class="text-xs text-gray-500 mt-1">
+                    Created {{ todo.createdAt | date: 'short' }}
+                  </p>
+                </div>
+                <span class="text-xs text-orange-600 font-medium">⚠️ Old</span>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-gray-500 text-sm">All tasks completed! 🎉</p>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,181 @@
+<div class="max-w-4xl mx-auto">
+  <div class="bg-white rounded-lg shadow-md p-6">
+    <!-- Header -->
+    <div class="mb-6">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">My Todo List</h2>
+      <p class="text-gray-600">Manage your tasks efficiently</p>
+    </div>
+
+    <!-- Add Todo Form -->
+    <div class="mb-8 p-4 bg-blue-50 rounded-lg">
+      <h3 class="text-lg font-semibold text-gray-700 mb-3">Add New Todo</h3>
+      <form (ngSubmit)="onAddTodo()" class="space-y-3">
+        <div>
+          <input
+            type="text"
+            [(ngModel)]="newTodoTitle"
+            name="title"
+            placeholder="Todo title..."
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+        </div>
+        <div>
+          <textarea
+            [(ngModel)]="newTodoDescription"
+            name="description"
+            placeholder="Description (optional)..."
+            rows="2"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          ></textarea>
+        </div>
+        <button
+          type="submit"
+          [disabled]="!newTodoTitle.trim()"
+          class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+        >
+          Add Todo
+        </button>
+      </form>
+    </div>
+
+    <!-- Actions Bar -->
+    @if (todos.length > 0) {
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-gray-600">
+          Total: {{ todos.length }} tasks
+        </span>
+        <div class="space-x-2">
+          <button
+            (click)="onDeleteCompleted()"
+            class="text-sm text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50 transition-colors"
+          >
+            Clear Completed
+          </button>
+          <button
+            (click)="onClearAll()"
+            class="text-sm text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50 transition-colors"
+          >
+            Clear All
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Todo List -->
+    @if (todos.length > 0) {
+      <div class="space-y-3">
+        @for (todo of todos; track trackByTodoId($index, todo)) {
+          <div
+            class="p-4 border rounded-lg transition-all"
+            [class.bg-gray-50]="todo.completed"
+            [class.border-gray-200]="!todo.completed"
+            [class.border-green-200]="todo.completed"
+          >
+            @if (editingTodoId === todo.id) {
+              <!-- Edit Mode -->
+              <div class="space-y-2">
+                <input
+                  type="text"
+                  [(ngModel)]="editTodoTitle"
+                  class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <textarea
+                  [(ngModel)]="editTodoDescription"
+                  rows="2"
+                  class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                ></textarea>
+                <div class="flex space-x-2">
+                  <button
+                    (click)="onSaveEdit(todo.id)"
+                    class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
+                  >
+                    Save
+                  </button>
+                  <button
+                    (click)="onCancelEdit()"
+                    class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <!-- View Mode -->
+              <div class="flex items-start space-x-3">
+                <!-- Checkbox -->
+                <input
+                  type="checkbox"
+                  [checked]="todo.completed"
+                  (change)="onToggleTodo(todo.id)"
+                  class="mt-1 h-5 w-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                />
+
+                <!-- Content -->
+                <div class="flex-1">
+                  <h4
+                    class="text-lg font-medium"
+                    [class.line-through]="todo.completed"
+                    [class.text-gray-500]="todo.completed"
+                    [class.text-gray-800]="!todo.completed"
+                  >
+                    {{ todo.title }}
+                  </h4>
+                  @if (todo.description) {
+                    <p
+                      class="text-sm mt-1"
+                      [class.text-gray-400]="todo.completed"
+                      [class.text-gray-600]="!todo.completed"
+                    >
+                      {{ todo.description }}
+                    </p>
+                  }
+                  <div class="mt-2 text-xs text-gray-400">
+                    Created: {{ todo.createdAt | date: 'short' }}
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex space-x-2">
+                  <button
+                    (click)="onStartEdit(todo)"
+                    class="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    (click)="onDeleteTodo(todo.id)"
+                    class="px-3 py-1 text-sm text-red-600 hover:bg-red-50 rounded transition-colors"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Empty State -->
+      <div class="text-center py-12">
+        <svg
+          class="mx-auto h-12 w-12 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+          />
+        </svg>
+        <h3 class="mt-2 text-lg font-medium text-gray-900">No todos yet</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          Get started by creating a new todo above.
+        </p>
+      </div>
+    }
+  </div>
+</div>

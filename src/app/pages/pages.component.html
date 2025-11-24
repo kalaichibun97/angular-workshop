@@ -1,0 +1,47 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- Header Navigation -->
+  <header class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center">
+          <h1 class="text-2xl font-bold text-blue-600">Todo App</h1>
+        </div>
+
+        <nav class="flex space-x-4">
+          <a
+            routerLink="/pages/todo-list"
+            routerLinkActive="bg-blue-50 text-blue-700"
+            class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
+            Todo List
+          </a>
+          <a
+            routerLink="/pages/statistics"
+            routerLinkActive="bg-blue-50 text-blue-700"
+            class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
+            Statistics
+          </a>
+          <a
+            routerLink="/pages/demo"
+            routerLinkActive="bg-blue-50 text-blue-700"
+            class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
+            Demo
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <p class="text-center text-sm text-gray-500">
+        Built with Angular 21 & Tailwind CSS
+      </p>
+    </div>
+  </footer>
+</div>
